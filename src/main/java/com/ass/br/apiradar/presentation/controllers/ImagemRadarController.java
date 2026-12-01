@@ -5,6 +5,7 @@ import com.ass.br.apiradar.domain.services.StorageService;
 import com.ass.br.apiradar.presentation.dto.ImagemRadarResponseDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -14,10 +15,12 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.List;
 
+@Deprecated(forRemoval = true)
 @RestController
 @RequestMapping("/api/imagens")
 @RequiredArgsConstructor
 @Slf4j
+@ConditionalOnProperty(prefix = "radar.legacy", name = "enabled", havingValue = "true")
 public class ImagemRadarController {
 
     private final ImagemRadarService imagemRadarService;

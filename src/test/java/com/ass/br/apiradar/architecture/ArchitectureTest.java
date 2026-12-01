@@ -7,7 +7,9 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
 /**
@@ -95,5 +97,55 @@ public class ArchitectureTest {
                         "jakarta.servlet.."
                 )
                 .check(importedClasses);
+    }
+
+    @Test
+    @DisplayName("Módulos científicos ativos (shared, territory, catalog, interferometry) não podem depender de pacotes legados")
+    void activeModulesMustNotDependOnLegacyPackages() {
+        noClasses().that().resideInAnyPackage(
+                        "com.ass.br.apiradar.shared..",
+                        "com.ass.br.apiradar.territory..",
+                        "com.ass.br.apiradar.catalog..",
+                        "com.ass.br.apiradar.interferometry.."
+                )
+                .should().dependOnClassesThat().resideInAnyPackage(
+                        "com.ass.br.apiradar.domain..",
+                        "com.ass.br.apiradar.presentation..",
+                        "com.ass.br.apiradar.infrastructure..",
+                        "com.ass.br.apiradar.application.."
+                )
+                .check(importedClasses);
+    }
+
+    @Test
+    @DisplayName("Nenhum componente do backend pode reintroduzir cálculo de deslocamento via Haversine")
+    void noHaversineDisplacementCalculationAllowed() {
+        noClasses().that().resideInAPackage("com.ass.br.apiradar..")
+                .should().haveSimpleNameContaining("CalculoGeoespacial")
+                .check(importedClasses);
+
+        noMethods().that().areDeclaredInClassesThat().resideInAPackage("com.ass.br.apiradar..")
+                .should().haveNameMatching("(?i).*haversine.*")
+                .check(importedClasses);
+    }
+
+    @Test
+    @DisplayName("Todo bean Spring legado (Controller, Service, Component, Configuration) deve estar isolado via @ConditionalOnProperty")
+    void legacySpringBeansMustBeConditionallyIsolated() {
+        JavaClasses legacyClasses = new ClassFileImporter()
+                .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+                .importPackages(
+                        "com.ass.br.apiradar.domain",
+                        "com.ass.br.apiradar.presentation",
+                        "com.ass.br.apiradar.infrastructure",
+                        "com.ass.br.apiradar.application"
+                );
+
+        classes().that().areAnnotatedWith(org.springframework.web.bind.annotation.RestController.class)
+                .or().areAnnotatedWith(org.springframework.stereotype.Service.class)
+                .or().areAnnotatedWith(org.springframework.stereotype.Component.class)
+                .or().areAnnotatedWith(org.springframework.context.annotation.Configuration.class)
+                .should().beAnnotatedWith(org.springframework.boot.autoconfigure.condition.ConditionalOnProperty.class)
+                .check(legacyClasses);
     }
 }

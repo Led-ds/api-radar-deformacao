@@ -15,6 +15,8 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.net.URI;
 import java.time.Instant;
@@ -143,6 +145,18 @@ public class GlobalExceptionHandler {
         problem.setTitle("Unprocessable Entity");
         problem.setInstance(URI.create(request.getRequestURI()));
         problem.setProperty("code", ex.getErrorCode());
+        problem.setProperty("timestamp", Instant.now().toString());
+        return problem;
+    }
+
+    @ExceptionHandler({NoResourceFoundException.class, NoHandlerFoundException.class})
+    public ProblemDetail handleNoResourceFound(Exception ex, HttpServletRequest request) {
+        log.info("Recurso ou rota não encontrada: {}", request.getRequestURI());
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Recurso não encontrado.");
+        problem.setType(URI.create(ERROR_BASE_URI + "not-found"));
+        problem.setTitle("Not Found");
+        problem.setInstance(URI.create(request.getRequestURI()));
+        problem.setProperty("code", "ERR_RESOURCE_NOT_FOUND");
         problem.setProperty("timestamp", Instant.now().toString());
         return problem;
     }

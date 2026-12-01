@@ -26,6 +26,8 @@ management:
         enabled: true
 
 radar:
+  legacy:
+    enabled: ${RADAR_LEGACY_ENABLED:false}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
   territory:

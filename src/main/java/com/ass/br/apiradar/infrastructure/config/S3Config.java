@@ -1,5 +1,6 @@
 package com.ass.br.apiradar.infrastructure.config;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import software.amazon.awssdk.auth.credentials.ProfileCredentialsProvider;
@@ -11,7 +12,9 @@ import software.amazon.awssdk.services.s3.S3Configuration;
 
 import java.time.Duration;
 
+@Deprecated(forRemoval = true)
 @Configuration
+@ConditionalOnProperty(prefix = "radar.legacy", name = "enabled", havingValue = "true")
 public class S3Config {
 
     @Bean
