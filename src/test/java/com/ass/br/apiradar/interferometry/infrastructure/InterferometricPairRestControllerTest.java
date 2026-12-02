@@ -320,9 +320,62 @@ class InterferometricPairRestControllerTest {
         mockMvc.perform(get("/api/v1/interferometry/jobs/" + jobId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.jobId").value(jobId))
+                .andExpect(jsonPath("$.idempotencyKey").value("idemp-key-123"))
+                .andExpect(jsonPath("$.pairId").value("PAR-01__MACEIO"))
+                .andExpect(jsonPath("$.aoiId").value("1e7a1465-c3d7-44e6-8398-5ced7dac17ec"))
+                .andExpect(jsonPath("$.jobType").value("INSAR_ISCE_BURST"))
                 .andExpect(jsonPath("$.status").value("SUCCEEDED"))
+                .andExpect(jsonPath("$.requestTime").exists())
                 .andExpect(jsonPath("$.downloaded").value(true))
+                .andExpect(jsonPath("$.localProductPath").value("/data/products/job-123"))
+                .andExpect(jsonPath("$.files[0].filename").value("S1_018319_IW1_corr.tif"))
+                .andExpect(jsonPath("$.files[0].url").value("https://datapool.asf.alaska.edu/corr.tif"))
+                .andExpect(jsonPath("$.files[0].sizeBytes").value(1024))
+                .andExpect(jsonPath("$.files[0].sha256Checksum").value("sha256-abc"))
                 .andExpect(jsonPath("$.files[0].fileType").value("COHERENCE"));
+    }
+
+    @Test
+    @DisplayName("GET /api/v1/interferometry/jobs/{jobId}/inspection deve retornar 200 OK com contrato completo de ProductQualityMetrics")
+    void shouldReturnProductQualityMetricsContract() throws Exception {
+        String jobId = "job-uuid-123";
+        String aoiId = "1e7a1465-c3d7-44e6-8398-5ced7dac17ec";
+        var metrics = new com.ass.br.apiradar.interferometry.domain.model.job.ProductQualityMetrics(
+                jobId,
+                "PAR-01__MACEIO",
+                aoiId,
+                0.48,
+                0.12,
+                0.91,
+                0.62,
+                true,
+                40000L,
+                32100L,
+                "EPSG:32725",
+                true,
+                "ACCEPTED",
+                List.of("Nenhuma anomalia crítica detectada")
+        );
+
+        Mockito.when(orchestrationService.inspectStoredProduct(eq(jobId), eq(aoiId))).thenReturn(metrics);
+
+        mockMvc.perform(get("/api/v1/interferometry/jobs/" + jobId + "/inspection")
+                        .param("aoiId", aoiId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.jobId").value(jobId))
+                .andExpect(jsonPath("$.pairId").value("PAR-01__MACEIO"))
+                .andExpect(jsonPath("$.aoiId").value(aoiId))
+                .andExpect(jsonPath("$.meanCoherence").value(0.48))
+                .andExpect(jsonPath("$.minCoherence").value(0.12))
+                .andExpect(jsonPath("$.maxCoherence").value(0.91))
+                .andExpect(jsonPath("$.urbanHighCoherenceRatio").value(0.62))
+                .andExpect(jsonPath("$.validPhaseRange").value(true))
+                .andExpect(jsonPath("$.totalPixels").value(40000))
+                .andExpect(jsonPath("$.validPixels").value(32100))
+                .andExpect(jsonPath("$.crs").value("EPSG:32725"))
+                .andExpect(jsonPath("$.spatialOverlapSatisfied").value(true))
+                .andExpect(jsonPath("$.qualityVerdict").value("ACCEPTED"))
+                .andExpect(jsonPath("$.qualityWarnings[0]").value("Nenhuma anomalia crítica detectada"));
     }
 }
 

@@ -12,6 +12,7 @@ import org.opengis.parameter.GeneralParameterValue;
 import org.opengis.parameter.ParameterValue;
 import org.opengis.parameter.ParameterValueGroup;
 import org.opengis.referencing.FactoryException;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import org.geotools.coverage.grid.GridCoverage2D;
@@ -33,7 +34,9 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 
+@Deprecated(forRemoval = true)
 @Component
+@ConditionalOnProperty(prefix = "radar.legacy", name = "enabled", havingValue = "true")
 public class GeoToolsProcessor {
 
     public byte[] processar(byte[] imagemBruta, Deformacao deformacao) throws IOException, FactoryException {

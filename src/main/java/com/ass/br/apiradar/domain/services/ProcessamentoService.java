@@ -9,13 +9,16 @@ import com.ass.br.apiradar.infrastructure.component.GeoToolsProcessor;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import feign.Response;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Map;
 
+@Deprecated(forRemoval = true)
 @Service
 @RequiredArgsConstructor
+@ConditionalOnProperty(prefix = "radar.legacy", name = "enabled", havingValue = "true")
 public class ProcessamentoService {
 
     private final GeoToolsProcessor geoToolsProcessor;

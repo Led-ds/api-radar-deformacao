@@ -9,6 +9,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -16,8 +17,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+@Deprecated(forRemoval = true)
 @Service
 @RequiredArgsConstructor
+@ConditionalOnProperty(prefix = "radar.legacy", name = "enabled", havingValue = "true")
 public class AnaliseService {
 
     private final DeformacaoRepository deformacaoRepository;

@@ -2,6 +2,7 @@ package com.ass.br.apiradar.domain.services;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
@@ -16,8 +17,10 @@ import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 
+@Deprecated(forRemoval = true)
 @Service
 @RequiredArgsConstructor
+@ConditionalOnProperty(prefix = "radar.legacy", name = "enabled", havingValue = "true")
 public class StorageService {
 
     @Value("${aws.s3.bucket-name}")

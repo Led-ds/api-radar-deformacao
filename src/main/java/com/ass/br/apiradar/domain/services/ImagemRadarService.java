@@ -5,6 +5,7 @@ import com.ass.br.apiradar.domain.model.ImagemRadar;
 import com.ass.br.apiradar.domain.repositories.ImagemRadarRepository;
 import com.ass.br.apiradar.presentation.dto.ImagemRadarResponseDto;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -12,8 +13,10 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+@Deprecated(forRemoval = true)
 @Service
 @RequiredArgsConstructor
+@ConditionalOnProperty(prefix = "radar.legacy", name = "enabled", havingValue = "true")
 public class ImagemRadarService {
 
     private final ImagemRadarRepository imagemRadarRepository;
