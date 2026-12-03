@@ -12,6 +12,11 @@ A seleção do modelo, o nível de raciocínio e a autorização para mecanismos
 
 ## Governança de Branches
 
+- `dev`: branch oficial de integração do desenvolvimento.
+- `releases`: branch destinada exclusivamente à consolidação de versões aprovadas.
+
+## Governança de Branches
+
 - `dev`: branch de integração do desenvolvimento.
 - `releases`: branch destinada à consolidação de versões aprovadas.
 
