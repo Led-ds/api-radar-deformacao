@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
@@ -28,7 +29,7 @@ public class ArchitectureTest {
     }
 
     @Test
-    @DisplayName("Garante ausência absoluta de dependências circulares entre os módulos implementados (shared, territory, catalog, interferometry)")
+    @DisplayName("Garante ausência absoluta de dependências circulares entre os módulos implementados (shared, territory, catalog, interferometry, evidence)")
     void noCircularDependenciesBetweenImplementedModules() {
         JavaClasses modularClasses = new ClassFileImporter()
                 .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
@@ -36,7 +37,8 @@ public class ArchitectureTest {
                         "com.ass.br.apiradar.shared",
                         "com.ass.br.apiradar.territory",
                         "com.ass.br.apiradar.catalog",
-                        "com.ass.br.apiradar.interferometry"
+                        "com.ass.br.apiradar.interferometry",
+                        "com.ass.br.apiradar.evidence"
                 );
 
         slices().matching("com.ass.br.apiradar.(*)..")
@@ -45,24 +47,26 @@ public class ArchitectureTest {
     }
 
     @Test
-    @DisplayName("O módulo shared não pode depender dos módulos territory, catalog ou interferometry")
+    @DisplayName("O módulo shared não pode depender dos módulos territory, catalog, interferometry ou evidence")
     void sharedModuleDoesNotDependOnOtherModules() {
         noClasses().that().resideInAPackage("com.ass.br.apiradar.shared..")
                 .should().dependOnClassesThat().resideInAnyPackage(
                         "com.ass.br.apiradar.territory..",
                         "com.ass.br.apiradar.catalog..",
-                        "com.ass.br.apiradar.interferometry.."
+                        "com.ass.br.apiradar.interferometry..",
+                        "com.ass.br.apiradar.evidence.."
                 )
                 .check(importedClasses);
     }
 
     @Test
-    @DisplayName("O módulo territory não pode depender dos módulos catalog ou interferometry")
+    @DisplayName("O módulo territory não pode depender dos módulos catalog, interferometry ou evidence")
     void territoryDoesNotDependOnCatalogOrInterferometry() {
         noClasses().that().resideInAPackage("com.ass.br.apiradar.territory..")
                 .should().dependOnClassesThat().resideInAnyPackage(
                         "com.ass.br.apiradar.catalog..",
-                        "com.ass.br.apiradar.interferometry.."
+                        "com.ass.br.apiradar.interferometry..",
+                        "com.ass.br.apiradar.evidence.."
                 )
                 .check(importedClasses);
     }
@@ -100,13 +104,14 @@ public class ArchitectureTest {
     }
 
     @Test
-    @DisplayName("Módulos científicos ativos (shared, territory, catalog, interferometry) não podem depender de pacotes legados")
+    @DisplayName("Módulos científicos ativos (shared, territory, catalog, interferometry, evidence) não podem depender de pacotes legados")
     void activeModulesMustNotDependOnLegacyPackages() {
         noClasses().that().resideInAnyPackage(
                         "com.ass.br.apiradar.shared..",
                         "com.ass.br.apiradar.territory..",
                         "com.ass.br.apiradar.catalog..",
-                        "com.ass.br.apiradar.interferometry.."
+                        "com.ass.br.apiradar.interferometry..",
+                        "com.ass.br.apiradar.evidence.."
                 )
                 .should().dependOnClassesThat().resideInAnyPackage(
                         "com.ass.br.apiradar.domain..",
@@ -114,6 +119,37 @@ public class ArchitectureTest {
                         "com.ass.br.apiradar.infrastructure..",
                         "com.ass.br.apiradar.application.."
                 )
+                .check(importedClasses);
+    }
+
+    @Test
+    @DisplayName("A camada de domínio pura do evidence não deve depender de Spring, JPA, Hibernate ou Servlet")
+    void evidenceDomainDoesNotDependOnSpringOrJpaOrWeb() {
+        noClasses().that().resideInAPackage("com.ass.br.apiradar.evidence.domain..")
+                .should().dependOnClassesThat().resideInAnyPackage(
+                        "org.springframework..",
+                        "jakarta.persistence..",
+                        "org.hibernate..",
+                        "jakarta.servlet.."
+                )
+                .check(importedClasses);
+    }
+
+    @Test
+    @DisplayName("O módulo evidence não pode introduzir semântica de risco automático, deslocamento vertical, CNN, alertas ou Haversine")
+    void evidenceModuleMustNotContainRiskOrVerticalSemantics() {
+        String forbiddenPattern = "(?i).*(risk|risco|vertical|cnn|alert|haversine).*";
+
+        noClasses().that().resideInAPackage("com.ass.br.apiradar.evidence..")
+                .should().haveNameMatching(forbiddenPattern)
+                .check(importedClasses);
+
+        noFields().that().areDeclaredInClassesThat().resideInAPackage("com.ass.br.apiradar.evidence..")
+                .should().haveNameMatching(forbiddenPattern)
+                .check(importedClasses);
+
+        noMethods().that().areDeclaredInClassesThat().resideInAPackage("com.ass.br.apiradar.evidence..")
+                .should().haveNameMatching(forbiddenPattern)
                 .check(importedClasses);
     }
 
