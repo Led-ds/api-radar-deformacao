@@ -1,5 +1,6 @@
 package com.ass.br.apiradar.shared.infrastructure.web;
 
+import com.ass.br.apiradar.shared.domain.exceptions.StaleComparisonAssessmentException;
 import com.ass.br.apiradar.shared.domain.exceptions.DomainException;
 import com.ass.br.apiradar.shared.domain.exceptions.EntityNotFoundException;
 import com.ass.br.apiradar.shared.domain.exceptions.ExternalServiceException;
@@ -11,6 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -137,6 +139,21 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
+    @ExceptionHandler(StaleComparisonAssessmentException.class)
+    public ProblemDetail handleStaleComparisonAssessment(
+            StaleComparisonAssessmentException ex,
+            HttpServletRequest request
+    ) {
+        log.warn("Avaliação de comparabilidade desatualizada para exportação: {}", ex.getMessage());
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        problem.setType(URI.create(ERROR_BASE_URI + "stale-comparison-assessment"));
+        problem.setTitle("Conflict");
+        problem.setInstance(URI.create(request.getRequestURI()));
+        problem.setProperty("code", ex.getErrorCode());
+        problem.setProperty("timestamp", Instant.now().toString());
+        return problem;
+    }
+
     @ExceptionHandler(DomainException.class)
     public ProblemDetail handleGenericDomainException(DomainException ex, HttpServletRequest request) {
         log.warn("Exceção de domínio não mapeada especificamente: {}", ex.getMessage());
@@ -157,6 +174,21 @@ public class GlobalExceptionHandler {
         problem.setTitle("Not Found");
         problem.setInstance(URI.create(request.getRequestURI()));
         problem.setProperty("code", "ERR_RESOURCE_NOT_FOUND");
+        problem.setProperty("timestamp", Instant.now().toString());
+        return problem;
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ProblemDetail handleHttpMessageNotReadable(HttpMessageNotReadableException ex, HttpServletRequest request) {
+        log.warn("Corpo JSON inválido ou com campos não permitidos: {}", ex.getMessage());
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                "Payload JSON inválido ou contendo campos não reconhecidos."
+        );
+        problem.setType(URI.create(ERROR_BASE_URI + "malformed-request-body"));
+        problem.setTitle("Bad Request");
+        problem.setInstance(URI.create(request.getRequestURI()));
+        problem.setProperty("code", "ERR_INVALID_REQUEST_BODY");
         problem.setProperty("timestamp", Instant.now().toString());
         return problem;
     }
