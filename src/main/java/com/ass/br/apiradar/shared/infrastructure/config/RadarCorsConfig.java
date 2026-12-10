@@ -30,9 +30,9 @@ public class RadarCorsConfig {
                 .toList();
 
         config.setAllowedOrigins(origins);
-        config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key", "X-Requested-With", "Accept"));
+        config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key", "X-Organization-Id", "X-Requested-With", "Accept"));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        config.setExposedHeaders(List.of("Location", "Idempotency-Key"));
+        config.setExposedHeaders(List.of("Location", "Idempotency-Key", "Content-Disposition", "X-Radar-Analysis-Id"));
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", config);

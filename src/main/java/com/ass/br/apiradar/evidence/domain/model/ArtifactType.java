@@ -1,0 +1,14 @@
+package com.ass.br.apiradar.evidence.domain.model;
+
+public enum ArtifactType {
+    COHERENCE_GEOTIFF,
+    UNWRAPPED_PHASE_GEOTIFF,
+    LOS_DISPLACEMENT_GEOTIFF,
+    WRAPPED_PHASE_GEOTIFF,
+    WATER_MASK_GEOTIFF,
+    INCIDENCE_ANGLE_GEOTIFF,
+    BROWSE_PNG,
+    METADATA_JSON,
+    ARCHIVE_ZIP,
+    OTHER
+}
